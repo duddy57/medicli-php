@@ -1,0 +1,52 @@
+{
+  "schema_version": "1",
+  "installed_at": "2026-06-01T20:01:59Z",
+  "mode": "selective",
+  "agents": [
+    "code-analyst",
+    "database-architect",
+    "developer-fast",
+    "developer-prime",
+    "devops-engineer",
+    "orchestrix",
+    "performance-engineer",
+    "principal-architect",
+    "security-expert",
+    "solution-architect",
+    "test-engineer",
+    "ui-ux-designer"
+  ],
+  "skills": [
+    "agent-configuration",
+    "alpinejs",
+    "command-creation",
+    "conventional-git-commit",
+    "css",
+    "html",
+    "interactive-questions",
+    "javascript",
+    "markdown",
+    "perfectcode-zen-evaluation",
+    "perfectcode-zen-ideation",
+    "perfectcode-zen-implement",
+    "perfectcode-zen-plan",
+    "skill-creation",
+    "tailwind-css"
+  ],
+  "commands": [
+    "create-agent",
+    "create-command",
+    "create-rule",
+    "create-skill",
+    "evaluate",
+    "git-commit",
+    "git-push",
+    "ideate",
+    "implement",
+    "install-perfect-tools",
+    "plan",
+    "recommend-perfect-tool",
+    "sync-perfect-configs",
+    "update-perfect-tools"
+  ]
+}
