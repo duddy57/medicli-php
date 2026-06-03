@@ -62,7 +62,9 @@ $pages = (int) ceil(max(1, (int) $data["total"]) / $p["per"]);
   <title>Pacientes</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdn.datatables.net/2.3.8/css/dataTables.dataTables.min.css">
+  <link rel="stylesheet" href="https://cdn.datatables.net/responsive/3.0.6/css/responsive.dataTables.min.css">
   <script src="https://cdn.datatables.net/2.3.8/js/dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/responsive/3.0.6/js/dataTables.responsive.min.js"></script>
 </head>
 
 <body class="bg-gray-50">
@@ -238,17 +240,20 @@ $pages = (int) ceil(max(1, (int) $data["total"]) / $p["per"]);
     document.addEventListener('DOMContentLoaded', function () {
       const table = document.getElementById('patients-table');
 
-      <?php if ($rows): ?>
-      new DataTable(table, {
-        pageLength: 10,
-        searching: false,
-        info: false,
-        lengthChange: false,
-        language: {
-          url: 'https://cdn.datatables.net/plug-ins/2.3.8/i18n/pt-BR.json'
-        }
-      });
-      <?php endif; ?>
+      if (table && table.tBodies[0]?.querySelectorAll('tr').length && !table.tBodies[0]?.querySelector('td[colspan]')) {
+        new DataTable(table, {
+          pageLength: 10,
+          responsive: true,
+          searching: true,
+          ordering: true,
+          info: true,
+          lengthChange: true,
+          lengthMenu: [10, 25, 50, 100],
+          language: {
+            url: 'https://cdn.datatables.net/plug-ins/2.3.8/i18n/pt-BR.json'
+          }
+        });
+      }
 
       const cepInput = document.getElementById('patient-cep');
       const addressInput = document.getElementById('patient-address');
@@ -263,6 +268,7 @@ $pages = (int) ceil(max(1, (int) $data["total"]) / $p["per"]);
           const res = await fetch('api/cep_lookup.php?cep=' + encodeURIComponent(cep), { credentials: 'same-origin' });
           if (!res.ok) return alert('Não foi possível carregar os dados do CEP.');
           const data = await res.json();
+          if (!data.ok) return alert(data.message || 'Não foi possível carregar os dados do CEP.');
           if (data.address && addressInput) addressInput.value = data.address;
           if (latInput) latInput.value = data.latitude ?? '';
           if (lngInput) lngInput.value = data.longitude ?? '';
