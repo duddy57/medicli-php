@@ -298,27 +298,55 @@ $docTreatments =
 
 		const mapEl = document.getElementById('patients-map');
 		if (mapEl && window.L) {
-			const map = L.map('patients-map').setView([-15.7801, -47.9292], 4);
+			const brazilCenter = [-15.7801, -47.9292];
+			const map = L.map('patients-map').setView(brazilCenter, 4);
 			L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 				maxZoom: 19,
 				attribution: '&copy; OpenStreetMap contributors'
 			}).addTo(map);
+			const statsControl = L.control({ position: 'topright' });
+			statsControl.onAdd = function(){
+				const div = L.DomUtil.create('div', 'bg-white border rounded shadow px-3 py-2 text-xs text-slate-700');
+				div.innerHTML = '<div><strong>Mapeados:</strong> <span data-map-mapped>0</span></div><div><strong>Sem localização:</strong> <span data-map-without>0</span></div>';
+				return div;
+			};
+			statsControl.addTo(map);
+			const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' }[char]));
+			const updateMapStats = (mapped, withoutLocation) => {
+				const mappedEl = mapEl.querySelector('[data-map-mapped]');
+				const withoutEl = mapEl.querySelector('[data-map-without]');
+				if (mappedEl) mappedEl.textContent = String(mapped);
+				if (withoutEl) withoutEl.textContent = String(withoutLocation);
+			};
 			fetch('api/patients_geo.php', { credentials: 'same-origin' })
-				.then((res) => res.json())
-				.then((patients) => {
+				.then((res) => res.ok ? res.json() : Promise.reject(new Error('network')))
+				.then((payload) => {
+					const patients = Array.isArray(payload) ? payload : (Array.isArray(payload?.patients) ? payload.patients : []);
 					const bounds = [];
+					let mapped = 0;
 					patients.forEach((patient) => {
 						if (patient.latitude == null || patient.longitude == null) return;
 						const lat = Number(patient.latitude);
 						const lng = Number(patient.longitude);
 						if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
 						bounds.push([lat, lng]);
-						const safeName = `${patient.first_name || ''} ${patient.last_name || ''}`.trim();
-						const safeAddress = patient.address || '';
-						L.marker([lat, lng]).addTo(map).bindPopup(`<strong>${safeName}</strong><br>${safeAddress}`);
+						mapped++;
+						const safeName = escapeHtml(`${patient.first_name || ''} ${patient.last_name || ''}`.trim());
+						const safeAddress = escapeHtml(patient.address || '');
+						const safeCep = escapeHtml(patient.cep || '');
+						const popup = `<strong>${safeName || 'Paciente'}</strong>${safeAddress ? `<br>${safeAddress}` : ''}${safeCep ? `<br>CEP: ${safeCep}` : ''}`;
+						L.marker([lat, lng]).addTo(map).bindPopup(popup);
 					});
+					const withoutLocation = Array.isArray(payload) ? 0 : Number(payload?.total_without_location || 0);
+					updateMapStats(Number(payload?.total_mapped ?? mapped), withoutLocation);
 					if (bounds.length) map.fitBounds(bounds, { padding: [20, 20] });
-				});
+					else map.setView(brazilCenter, 4);
+				})
+				.catch(() => {
+					updateMapStats(0, 0);
+					map.setView(brazilCenter, 4);
+				})
+				.finally(() => setTimeout(() => map.invalidateSize(), 0));
 		}
 
 		document.addEventListener('click', async (e) => {

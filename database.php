@@ -345,6 +345,11 @@ function patients_with_coordinates(int $limit = 250): array
 	return $stmt->fetchAll();
 }
 
+function patients_without_coordinates_count(): int
+{
+	return (int) db()->query('SELECT COUNT(*) FROM patients WHERE latitude IS NULL OR longitude IS NULL')->fetchColumn();
+}
+
 /* =============== Doctors =============== */
 function doctors_create(array $data): int
 {
