@@ -1,5 +1,4 @@
-CREATE DATABASE IF NOT EXISTS hospital_management;
-USE hospital_management;
+
 
 CREATE TABLE IF NOT EXISTS departments (
   id INT AUTO_INCREMENT PRIMARY KEY,
@@ -100,6 +99,19 @@ CREATE TABLE IF NOT EXISTS users (
   FOREIGN KEY (linked_doctor_id) REFERENCES doctors(id) ON DELETE SET NULL
 );
 
+CREATE TABLE `system_logs` (
+  `id` BIGINT PRIMARY KEY AUTO_INCREMENT,
+  `user_id` INT COMMENT 'ID do usuário que realizou a ação (pode ser nulo para ações do sistema)',
+  `user_type` VARCHAR(50) COMMENT 'Ex: "doctor", "admin", "system"',
+  `action` VARCHAR(100) NOT NULL COMMENT 'Ex: "CREATE_APPOINTMENT", "UPDATE_DOCTOR", "LOGIN"',
+  `table_name` VARCHAR(100) COMMENT 'Nome da tabela afetada, se aplicável',
+  `record_id` INT COMMENT 'ID do registro afetado, se aplicável',
+  `old_values` TEXT COMMENT 'JSON com os dados anteriores à alteração',
+  `new_values` TEXT COMMENT 'JSON com os novos dados após a alteração',
+  `ip_address` VARCHAR(45) COMMENT 'Suporta IPv4 e IPv6',
+  `user_agent` VARCHAR(255) COMMENT 'Navegador/Dispositivo usado',
+  `created_at` TIMESTAMP NOT NULL DEFAULT (now())
+);
 -- Demo departments
 INSERT IGNORE INTO departments (id,name,description) VALUES
 (1,'Cardiology','Heart and vascular care'),
